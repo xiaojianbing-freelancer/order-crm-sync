@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: crmsync
+      POSTGRES_USER: crmsync
+      POSTGRES_PASSWORD: crmsync
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crmsync -d crmsync"]
+      interval: 2s
+      retries: 20
+
+  # Fake CRM. Requests it received: http://localhost:8089/__admin/requests
+  crm:
+    image: wiremock/wiremock:3.13.1
+    command: ["--global-response-templating", "--verbose"]
+    volumes:
+      - ./wiremock:/home/wiremock
+    ports:
+      - "8089:8080"
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      crm:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/crmsync
+      DB_USER: crmsync
+      DB_PASSWORD: crmsync
+      CRM_BASE_URL: http://crm:8080
+      CRM_API_TOKEN: ${CRM_API_TOKEN:-demo-token}
+      CRM_WEBHOOK_SECRET: ${CRM_WEBHOOK_SECRET:-demo-webhook-secret}
+    ports:
+      - "8080:8080"

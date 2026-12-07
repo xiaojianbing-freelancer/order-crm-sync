@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: order-crm-sync
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/crmsync}
+    username: ${DB_USER:crmsync}
+    password: ${DB_PASSWORD:crmsync}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+sync:
+  crm:
+    # docker compose starts a WireMock "CRM" on :8089. Point this at HubSpot, Salesforce, Zoho, etc.
+    base-url: ${CRM_BASE_URL:http://localhost:8089}
+    api-token: ${CRM_API_TOKEN:demo-token}
+    connect-timeout: 2s
+    read-timeout: 5s
+  outbox:
+    relay-enabled: true
+    poll-interval: 1s
+    batch-size: 50
+    max-attempts: 6
+    initial-backoff: 2s
+    max-backoff: 5m
+  webhook:
+    secret: ${CRM_WEBHOOK_SECRET:demo-webhook-secret}
+    tolerance: 5m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

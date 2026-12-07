@@ -1,0 +1,8 @@
+sync:
+  outbox:
+    relay-enabled: false      # tests drive the relay explicitly for determinism
+    max-attempts: 3
+    initial-backoff: 1ms
+    max-backoff: 10ms
+  webhook:
+    secret: test-secret
